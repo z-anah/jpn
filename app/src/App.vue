@@ -1,0 +1,11 @@
+<script setup>
+import { useTheme } from './composables/useTheme'
+
+useTheme()
+</script>
+
+<template>
+  <div id="app" class="w-full h-screen overflow-x-hidden overflow-y-auto flex flex-col box-border">
+    <router-view class="w-full min-w-0" />
+  </div>
+</template>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kartu</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <!-- Fonts: Inter, JetBrains Mono & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@500;700;900&disMULAI=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind config -->
+  <script src="tailwind.config.js"></script>
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="style.css?ts=<?=time()?>" />
+</head>
+
+<body class="h-[100dvh] w-screen overflow-hidden bg-arcade-grid font-sans text-neutral-950 dark:text-zinc-100">
+
+  <div id="app" class="h-full w-full flex flex-col justify-between">
+
+    <!-- ==================== TOP ARCADE HUD BAR ==================== -->
+    <header
+      class="h-11 shrink-0 border-b border-neutral-300 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur px-3 sm:px-5 flex items-center justify-between z-20">
+      <!-- Left: Brand & Breadcrumb Stage -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button v-if="currentPage > 1" @click="goBack"
+          class="btn-arcade h-7 px-2.5 border border-neutral-900 dark:border-zinc-700 bg-neutral-100 dark:bg-zinc-900 hover:bg-neutral-950 hover:text-white dark:hover:bg-white dark:hover:text-black dark:hover:border-white text-[11px] font-mono font-semibold uppercase tracking-wider rounded flex items-center gap-1.5 shrink-0"
+          title="Kembali (ESC)">
+          <span>←</span>
+          <span>KEMBALI</span>
+        </button>
+
+        <div class="flex items-center gap-2 truncate">
+          <span class="inline-block w-2 h-2 bg-neutral-950 dark:bg-white shrink-0"></span>
+          <span class="font-mono text-[11px] text-neutral-600 dark:text-zinc-400 truncate uppercase">
+            <template v-if="currentPage === 1">STAGE 01: PILIH MATERI</template>
+            <template v-else-if="currentPage === 2">STAGE 02: CARA BELAJAR</template>
+            <template v-else-if="currentPage === 3">STAGE 03: {{ activeMode?.shortTitle }}</template>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Status Indicator & CSV Inspector Toggle (NO Theme/Settings Menu) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span v-if="selectedLesson && currentPage >= 2"
+          class="hidden sm:inline-flex items-center px-2 py-0.5 border border-neutral-300 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900/80 font-mono text-[10px] text-neutral-700 dark:text-zinc-300 rounded">
+          {{ selectedLesson.code }} · {{ parsedCards.length }} ITEM
+        </span>
+
+        <button v-if="selectedLesson" @click="showCsvModal = !showCsvModal"
+          class="btn-arcade h-7 px-2 border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-zinc-500 bg-white dark:bg-zinc-950 text-[10px] font-mono text-neutral-600 dark:text-zinc-400 hover:text-neutral-950 dark:hover:text-white rounded uppercase"
+          title="Lihat Data CSV Materi">
+          CSV
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN STAGE AREA ==================== -->
+    <main class="flex-1 min-h-0 w-full flex flex-col overflow-hidden relative">
+
+      <!-- ==================== HALAMAN 1: LIST PEMBELAJARAN ==================== -->
+      <section v-if="currentPage === 1" class="h-full w-full flex flex-col items-center justify-start p-4">
+        <div class="w-full max-w-md flex flex-col gap-3">
+          <!-- Compact Header -->
+          <div class="border-l-2 border-neutral-950 dark:border-white pl-3 py-0.5 mb-1">
+            <div class="font-mono text-[10px] tracking-widest text-neutral-500 dark:text-zinc-500 uppercase">
+              Pilih
+            </div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-neutral-950 dark:text-white">
+              Pembelajaran</h1>
+          </div>
+
+          <!-- Breadcrumb -->
+          <nav
+            class="flex flex-wrap items-center gap-1 font-mono text-[10px] uppercase tracking-wide text-neutral-500 dark:text-zinc-500">
+            <button @click="goToFolder(0)" class="hover:text-neutral-950 dark:hover:text-white"
+              :class="{ 'font-bold text-neutral-950 dark:text-white': !folderPath.length }">ROOT</button>
+            <template v-for="(crumb, idx) in folderPath" :key="idx">
+              <span>/</span>
+              <button @click="goToFolder(idx + 1)" class="hover:text-neutral-950 dark:hover:text-white"
+                :class="{ 'font-bold text-neutral-950 dark:text-white': idx === folderPath.length - 1 }">{{ crumb
+                }}</button>
+            </template>
+          </nav>
+
+          <!-- Folder & Lesson Rows -->
+          <div class="flex flex-col gap-2.5">
+            <button v-for="folder in folderItems" :key="'folder-' + folder.name" @click="enterFolder(folder.name)"
+              class="btn-arcade group w-full text-left border-y border-r border-l-4 border-neutral-950 dark:border-white bg-neutral-100 dark:bg-zinc-900 hover:bg-neutral-200 dark:hover:bg-zinc-800 p-3.5 rounded-r transition-all flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="font-mono text-[10px] text-neutral-500 dark:text-zinc-400 uppercase mb-0.5">
+                  FOLDER · {{ folder.count }} MODUL
+                </div>
+                <div
+                  class="text-sm font-bold text-neutral-950 dark:text-white group-hover:underline decoration-1 underline-offset-4">
+                  {{ folder.name }}
+                </div>
+              </div>
+              <span class="font-mono text-sm font-bold text-neutral-950 dark:text-white">▸</span>
+            </button>
+
+            <button v-for="lesson in lessonItems" :key="lesson.id" @click="selectLesson(lesson)"
+              class="btn-arcade group w-full text-left border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-white bg-white dark:bg-zinc-950 hover:bg-neutral-50 dark:hover:bg-zinc-900 shadow-[2px_2px_0px_0px_rgba(10,10,10,0.08)] hover:shadow-[3px_3px_0px_0px_#0a0a0a] dark:shadow-none p-3.5 rounded transition-all flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span
+                    class="font-mono text-[10px] px-1.5 py-0.5 bg-neutral-950 text-white dark:bg-white dark:text-black font-bold rounded-sm">
+                    {{ lesson.code }}
+                  </span>
+                  <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500 uppercase">
+                    {{ parseCSV(lesson.csv).length }} KARTU
+                  </span>
+                </div>
+                <div
+                  class="text-sm font-semibold text-neutral-950 dark:text-white group-hover:underline decoration-1 underline-offset-4">
+                  {{ lesson.title }}
+                </div>
+              </div>
+            </button>
+
+            <button v-if="folderLessonCount" @click="selectGroup"
+              class="btn-arcade group w-full text-left border border-dashed border-neutral-400 dark:border-zinc-700 hover:border-neutral-950 dark:hover:border-white bg-white dark:bg-zinc-950 hover:bg-neutral-50 dark:hover:bg-zinc-900 p-3 rounded transition-all flex items-center justify-between gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase text-neutral-950 dark:text-white">▶ Pelajari
+                semua</span>
+              <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500 uppercase">{{ folderLessonCount }}
+                MODUL</span>
+            </button>
+          </div>
+
+          <!-- Minimal Footer Hint -->
+          <div
+            class="mt-2 pt-2 border-t border-neutral-300 dark:border-zinc-900 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-zinc-500">
+            <span>TOTAL MODUL: {{ lessons.length }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HALAMAN 2: LIST CARA BELAJAR ==================== -->
+      <section v-else-if="currentPage === 2" class="h-full w-full flex flex-col items-center justify-start p-4">
+        <div class="w-full max-w-md flex flex-col gap-3">
+
+          <!-- Mode Header -->
+          <div class="border-l-2 border-neutral-950 dark:border-white pl-3 py-0.5 mt-1">
+            <div class="font-mono text-[10px] tracking-widest text-neutral-500 dark:text-zinc-500 uppercase">Pilih</div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-neutral-950 dark:text-white">Cara
+              Belajar</h2>
+          </div>
+
+          <!-- Breadcrumb -->
+          <nav
+            class="flex flex-wrap items-center gap-1 font-mono text-[10px] uppercase tracking-wide text-neutral-500 dark:text-zinc-500">
+            <button @click="backToFolder(0)" class="hover:text-neutral-950 dark:hover:text-white">ROOT</button>
+            <template v-for="(crumb, idx) in studyFolderPath" :key="idx">
+              <span>/</span>
+              <button @click="backToFolder(idx + 1)" class="hover:text-neutral-950 dark:hover:text-white">{{ crumb
+                }}</button>
+            </template>
+            <template v-if="!isGroupSelected">
+              <span>/</span>
+              <span class="font-bold text-neutral-950 dark:text-white">{{ selectedLesson.code }}</span>
+            </template>
+          </nav>
+
+          <!-- 3 Study Modes -->
+          <div class="flex flex-col gap-2">
+            <button v-for="(mode, idx) in studyModes" :key="mode.id" @click="selectMode(mode)"
+              class="btn-arcade group w-full text-left border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-white bg-white dark:bg-zinc-950 hover:bg-neutral-50 dark:hover:bg-zinc-900 shadow-[2px_2px_0px_0px_rgba(10,10,10,0.06)] hover:shadow-[3px_3px_0px_0px_#0a0a0a] dark:shadow-none p-3 rounded flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <!-- Mode Icon Box -->
+                <div
+                  class="w-9 h-9 shrink-0 border border-neutral-300 dark:border-zinc-800 group-hover:border-neutral-950 group-hover:bg-neutral-950 group-hover:text-white dark:group-hover:border-white dark:group-hover:bg-white dark:group-hover:text-black bg-neutral-100 dark:bg-black text-neutral-700 dark:text-zinc-300 rounded flex items-center justify-center font-mono text-xs font-bold transition-colors">
+                  0{{ idx + 1 }}
+                </div>
+                <div class="min-w-0">
+                  <div
+                    class="text-xs sm:text-sm font-semibold text-neutral-950 dark:text-white flex items-center gap-2">
+                    <span>{{ mode.title }}</span>
+                  </div>
+                  <p class="text-[11px] text-neutral-600 dark:text-zinc-400 mt-0.5 leading-snug">
+                    {{ mode.description }}
+                  </p>
+                </div>
+              </div>
+              <span
+                class="font-mono text-xs text-neutral-400 dark:text-zinc-500 group-hover:text-neutral-950 dark:group-hover:text-white shrink-0">→</span>
+            </button>
+          </div>
+
+          <!-- Selected Lesson Banner -->
+          <div
+            class="mt-2 pt-2 border-t border-neutral-300 dark:border-zinc-900 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-zinc-500">
+            <span>Materi: {{ selectedLesson.title }} - {{ parsedCards.length }} ITEM</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HALAMAN 3: CARA BELAJAR (ACTIVE ARENA) ==================== -->
+      <section v-else-if="currentPage === 3" class="h-full w-full flex flex-col overflow-hidden">
+
+        <!-- Sub-HUD Control Strip -->
+        <div
+          class="h-10 shrink-0 border-b border-neutral-300 dark:border-zinc-900 bg-neutral-100/80 dark:bg-zinc-950/60 px-3 sm:px-5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-[11px] font-semibold text-neutral-950 dark:text-white truncate">{{
+              selectedLesson.title }}</span>
+            <span
+              class="font-mono text-[10px] px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-neutral-300 dark:border-zinc-800 text-neutral-600 dark:text-zinc-400 rounded shrink-0">
+              <template v-if="activeMode.id === 'grid'">
+                TERBUKA: {{ revealedCount }}/{{ parsedCards.length }}
+              </template>
+              <template v-else-if="activeMode.id === 'seq'">
+                {{ currentIndex + 1 }} / {{ parsedCards.length }}
+              </template>
+              <template v-else-if="activeMode.id === 'random'">
+                ACAK #{{ randomCount }}
+              </template>
+            </span>
+            <span v-if="activeMode.id !== 'grid'"
+              class="font-mono text-[10px] font-semibold tabular-nums text-neutral-950 dark:text-white shrink-0">
+              ⏱ {{ elapsedText }}
+            </span>
+          </div>
+
+          <!-- Mode 1 Global Controls: Toggle Lihat Semua / Umpet Semua -->
+          <div v-if="activeMode.id === 'grid'" class="flex items-center gap-1.5 shrink-0">
+            <button @click="toggleAllGrid" :class="{
+                'bg-neutral-950 text-white dark:bg-zinc-900 hover:bg-neutral-800': allGridRevealed,
+                'bg-white text-neutral-700 dark:bg-black dark:text-zinc-300 hover:text-neutral-950 dark:hover:text-white': !allGridRevealed,
+                'border border-neutral-950 dark:border-zinc-700 hover:border-neutral-950 dark:hover:border-white': allGridRevealed,
+                'border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-zinc-500': !allGridRevealed
+              }" class="btn-arcade h-7 px-2.5 text-[10px] font-mono font-semibold uppercase rounded">
+              {{ allGridRevealed ? 'Umpet Semua' : 'Lihat Semua' }}
+            </button>
+          </div>
+
+          <!-- Mode 2 & 3 Quick Hint -->
+          <div v-else
+            class="hidden sm:flex items-center gap-2 font-mono text-[10px] text-neutral-500 dark:text-zinc-500 shrink-0">
+            <span>[SPASI / ENTER] {{ singleRevealed ? 'LANJUT' : 'INTIP' }}</span>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 1: GRID CARD SUSUN ==================== -->
+        <div v-if="activeMode.id === 'grid'"
+          class="flex-1 min-h-0 w-full overflow-y-auto mono-scroll p-3 sm:p-4 flex items-start justify-center">
+          <!-- Centered Grid of Strictly Fixed-Size Cards -->
+          <div class="flex flex-wrap justify-center gap-2.5 max-w-5xl w-full my-auto">
+            <div v-for="(card, idx) in parsedCards" :key="idx" @click="toggleGridCard(idx)" :class="[
+                'card-fixed cursor-pointer rounded border select-none flex flex-col justify-between p-2.5 shrink-0',
+                'w-[156px] h-[168px] sm:w-[172px] sm:h-[180px]',
+                gridRevealed[idx] 
+                  ? 'border-neutral-950 bg-neutral-100 text-neutral-950 shadow-[2px_2px_0px_0px_#0a0a0a] dark:shadow-none dark:border-white dark:bg-zinc-900 dark:text-white' 
+                  : 'border-neutral-300 bg-white hover:border-neutral-600 text-neutral-950 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600 dark:text-zinc-100'
+              ]">
+              <!-- Card Top Header (Fixed Height) -->
+              <div class="h-4 flex items-center justify-between shrink-0">
+                <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500">#{{ String(idx + 1).padStart(2,
+                  '0') }}</span>
+              </div>
+
+              <!-- Jepang Center Box (Fixed Height - Never Moves!) -->
+              <div class="h-[64px] flex items-center justify-center shrink-0 my-0.5">
+                <span :class="[
+                    'font-jp font-bold text-center leading-tight tracking-tight text-neutral-950 dark:text-white',
+                    card.Jepang.length > 3 ? 'text-xl sm:text-2xl' : 'text-3xl sm:text-4xl'
+                  ]">
+                  {{ card.Jepang }}
+                </span>
+              </div>
+
+              <!-- Fixed Answer Slot (Exact Same Height Whether Hidden or Revealed) -->
+              <div
+                class="h-[68px] shrink-0 border-t border-neutral-200 dark:border-zinc-800/80 pt-1.5 flex flex-col justify-center overflow-hidden">
+                <template v-if="gridRevealed[idx]">
+                  <!-- Romaji -->
+                  <div class="text-xs font-medium text-neutral-800 dark:text-zinc-200 truncate mt-0.5"
+                    :title="card.Romaji">
+                    {{ card.Romaji }}
+                  </div>
+                  <!-- Penjelasan / Arti -->
+                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-white truncate">
+                    {{ card.Arti }}
+                  </span>
+                  <!-- Optional Penjelasan -->
+                  <div v-if="card['Penjelasan']"
+                    class="text-[9px] font-mono text-neutral-500 dark:text-zinc-400 truncate mt-0.5"
+                    :title="card['Penjelasan']">
+                    {{ card['Penjelasan'] }}
+                  </div>
+                  <div v-if="card.Etiket"
+                    class="text-[9px] font-mono text-neutral-500 dark:text-zinc-400 truncate mt-0.5"
+                    :title="card.Etiket">
+                    {{ card.Etiket }}
+                  </div>
+                  <div v-else class="h-[13px]"></div>
+                </template>
+                <template v-else>
+                  <!-- Hidden State Placeholder (Exact Same Height) -->
+                  <div
+                    class="h-full w-full rounded bg-neutral-100/80 dark:bg-black/60 border border-dashed border-neutral-300 dark:border-zinc-800 flex items-center justify-center">
+                    <span class="font-mono text-[10px] text-neutral-400 dark:text-zinc-600 tracking-wider">KLIK
+                      LIHAT</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== MODE 2 & 3: SINGLE CARD (SUSUN / RANDOM) ==================== -->
+        <div v-else class="flex-1 min-h-0 w-full flex flex-col items-center justify-center p-4 gap-4">
+
+          <!-- Strictly Fixed-Dimension Single Card (Zero Layout Shift) -->
+          <div @click="handleSinglePrimaryAction" :class="[
+              'card-fixed cursor-pointer rounded-md border-2 select-none flex flex-col justify-between p-5 shrink-0',
+              'w-[290px] h-[330px] sm:w-[320px] sm:h-[350px]',
+              singleRevealed
+                ? 'border-neutral-950 bg-neutral-50 shadow-[4px_4px_0px_0px_#0a0a0a] dark:border-white dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.15)]'
+                : 'border-neutral-400 bg-white hover:border-neutral-950 shadow-[3px_3px_0px_0px_rgba(10,10,10,0.12)] dark:shadow-none dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-400'
+            ]">
+            <!-- Top Meta Strip (Fixed h-6) -->
+            <div class="h-6 shrink-0 flex items-center justify-between">
+              <span class="font-mono text-[11px] text-neutral-500 dark:text-zinc-400">
+                <template v-if="activeMode.id === 'seq'">
+                  CARD {{ String(currentIndex + 1).padStart(2, '0') }} / {{ String(parsedCards.length).padStart(2, '0')
+                  }}
+                </template>
+                <template v-else>
+                  RANDOM // #{{ String(randomCount).padStart(2, '0') }}
+                </template>
+              </span>
+            </div>
+
+            <!-- Center Jepang Zone (Fixed h-[136px]) -->
+            <div class="h-[136px] shrink-0 flex items-center justify-center my-1">
+              <div :class="[
+                  'font-jp font-black text-neutral-950 dark:text-white text-center leading-none tracking-tight',
+                  currentCard.Jepang.length > 3 ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'
+                ]">
+                {{ currentCard.Jepang }}
+              </div>
+            </div>
+
+            <!-- Bottom Answer Box (Strictly Fixed h-[116px] - Zero Movement on Toggle) -->
+            <div
+              class="h-[116px] shrink-0 border-t border-neutral-200 dark:border-zinc-800 pt-3 flex flex-col justify-center">
+              <template v-if="singleRevealed">
+                <div class="flex flex-col gap-1.5">
+
+                  <!-- Romaji -->
+                  <div class="text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
+                    {{ currentCard.Romaji }}
+                  </div>
+
+                  <!-- Penjelasan / Arti -->
+                  <span class="font-mono text-sm font-bold text-neutral-950 dark:text-white">
+                    {{ currentCard.Arti }}
+                  </span>
+
+                  <!-- Penjelasan (if present in CSV) -->
+                  <div v-if="currentCard['Penjelasan']"
+                    class="font-mono text-[11px] text-neutral-600 dark:text-zinc-400 truncate">
+                    {{ currentCard['Penjelasan'] }}
+                  </div>
+
+                  <div v-if="currentCard.Etiket"
+                    class="text-[9px] font-mono text-neutral-500 dark:text-zinc-400 truncate mt-0.5"
+                    :title="currentCard.Etiket">
+                    {{ currentCard.Etiket }}
+                  </div>
+                  <div v-else class="h-[16px]"></div>
+                </div>
+              </template>
+
+              <template v-else>
+                <!-- Hidden Placeholder with Exact Same Height -->
+                <div
+                  class="h-full w-full rounded border border-dashed border-neutral-300 dark:border-zinc-800 bg-neutral-100/70 dark:bg-black/50 flex flex-col items-center justify-center gap-1">
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Single Card Action Controls (Fixed Width matching Card) -->
+          <div class="w-[290px] sm:w-[320px] h-10 shrink-0 flex items-center gap-2">
+            <!-- Optional Prev Button for Sequential Mode Only -->
+            <button v-if="activeMode.id === 'seq'" @click="prevSequentialCard"
+              class="btn-arcade h-10 px-3 border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-white bg-white dark:bg-zinc-950 text-xs font-mono text-neutral-700 dark:text-zinc-300 hover:text-neutral-950 dark:hover:text-white rounded shrink-0"
+              title="Kartu Sebelumnya (←)">
+              ←
+            </button>
+
+            <!-- Unified Main Action Button: INTIP -> LANJUT -->
+            <button @click="handleSinglePrimaryAction" :class="[
+                'btn-arcade h-10 flex-1 border text-xs font-mono font-bold uppercase rounded flex items-center justify-center gap-2',
+                singleRevealed
+                  ? 'border-neutral-950 dark:border-white bg-neutral-950 dark:bg-white hover:bg-neutral-800 dark:hover:bg-zinc-200 text-white dark:text-black'
+                  : 'border-neutral-400 dark:border-zinc-700 hover:border-neutral-950 dark:hover:border-white bg-neutral-100 dark:bg-zinc-900 text-neutral-950 dark:text-white'
+              ]">
+              <template v-if="!singleRevealed">
+                <span>◉</span>
+                <span>{{ singleActionLabel }}</span>
+              </template>
+              <template v-else>
+                <span>{{ isLastSequentialCard ? 'SELESAI' : 'LANJUT' }}</span>
+                <span>{{ activeMode.id === 'random' ? '↻' : (isLastSequentialCard ? '■' : '→') }}</span>
+              </template>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== HALAMAN 4: VICTORY SCREEN ==================== -->
+      <section v-else-if="currentPage === 4 && victory"
+        class="h-full w-full flex flex-col items-center justify-center overflow-y-auto mono-scroll p-6">
+        <div
+          class="w-full max-w-md border-2 border-neutral-950 dark:border-white bg-white dark:bg-zinc-950 shadow-[4px_4px_0px_0px_#0a0a0a] dark:shadow-none rounded-md p-6 sm:p-8 flex flex-col items-center gap-5 text-center">
+          <div class="font-jp font-black text-6xl text-neutral-950 dark:text-white leading-none">勝利</div>
+          <div class="font-mono text-sm font-bold uppercase tracking-widest text-neutral-950 dark:text-white">VICTORY
+          </div>
+          <div class="font-mono text-[11px] text-neutral-500 dark:text-zinc-400">
+            {{ victory.modeTitle }} // {{ selectedLesson.title }}
+          </div>
+          <div class="w-full grid grid-cols-3 gap-2 border-y border-neutral-300 dark:border-zinc-800 py-4">
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500">KARTU</span>
+              <span class="font-mono text-lg font-bold tabular-nums text-neutral-950 dark:text-white">{{ victory.total
+                }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500">WAKTU</span>
+              <span class="font-mono text-lg font-bold tabular-nums text-neutral-950 dark:text-white">{{
+                formatDuration(victory.timeMs) }}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500">RATA-RATA</span>
+              <span class="font-mono text-lg font-bold tabular-nums text-neutral-950 dark:text-white">{{
+                formatDuration(victory.perCardMs) }}</span>
+            </div>
+          </div>
+          <div class="w-full flex gap-2">
+            <button @click="goBack"
+              class="btn-arcade h-10 flex-1 border border-neutral-300 dark:border-zinc-800 hover:border-neutral-950 dark:hover:border-white bg-white dark:bg-zinc-950 text-xs font-mono font-bold uppercase rounded text-neutral-700 dark:text-zinc-300">
+              KEMBALI
+            </button>
+            <button @click="restartStudy"
+              class="btn-arcade h-10 flex-1 border border-neutral-950 dark:border-white bg-neutral-950 dark:bg-white text-white dark:text-black text-xs font-mono font-bold uppercase rounded">
+              ↻ ULANG
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== BOTTOM MINI STATUS BAR ==================== -->
+    <footer
+      class="h-7 shrink-0 border-t border-neutral-300 dark:border-zinc-900 bg-white dark:bg-zinc-950 px-3 sm:px-5 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-zinc-500">
+      <div>
+        <span v-if="currentPage === 1">PILIH 1 PEMBELAJARAN</span>
+        <span v-else-if="currentPage === 2">PILIH 1 CARA BELAJAR</span>
+        <span v-else-if="currentPage === 4">HASIL BELAJAR // KEMBALI ATAU ULANG</span>
+        <span v-else-if="activeMode.id === 'grid'">KLIK KARTU UNTUK TOGGLE ROMAJI &amp; ARTI</span>
+        <span v-else>{{ singleRevealed ? 'KLIK LANJUT UNTUK KARTU BERIKUTNYA' : 'KLIK INTIP UNTUK LIHAT ROMAJI & ARTI'
+          }}</span>
+      </div>
+    </footer>
+
+    <!-- ==================== CSV DATA INSPECTOR MODAL ==================== -->
+    <div v-if="showCsvModal && selectedLesson" @click.self="showCsvModal = false"
+      class="fixed inset-0 z-50 bg-neutral-950/60 dark:bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div
+        class="w-full max-w-lg border border-neutral-950 dark:border-zinc-700 bg-white dark:bg-zinc-950 shadow-[4px_4px_0px_0px_#0a0a0a] dark:shadow-none rounded-md overflow-hidden flex flex-col">
+        <div
+          class="h-9 px-3 border-b border-neutral-300 dark:border-zinc-800 flex items-center justify-between bg-neutral-100 dark:bg-zinc-900">
+          <span class="font-mono text-[11px] font-bold text-neutral-950 dark:text-white uppercase">
+            RAW CSV // {{ selectedLesson.title }}
+          </span>
+          <button @click="showCsvModal = false"
+            class="font-mono text-xs text-neutral-500 dark:text-zinc-400 hover:text-neutral-950 dark:hover:text-white px-1.5">
+            [X]
+          </button>
+        </div>
+        <div class="p-3 bg-neutral-50 dark:bg-black">
+          <pre
+            class="font-mono text-[11px] text-neutral-800 dark:text-zinc-300 overflow-x-auto leading-relaxed whitespace-pre">{{ selectedLesson.csv.trim() }}</pre>
+        </div>
+        <div
+          class="px-3 py-2 border-t border-neutral-300 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex items-center justify-between">
+          <span class="font-mono text-[10px] text-neutral-500 dark:text-zinc-500">1 PEMBELAJARAN = 1 CSV</span>
+          <button @click="showCsvModal = false"
+            class="btn-arcade px-3 py-1 bg-neutral-950 text-white dark:bg-white dark:text-black font-mono text-[10px] font-bold uppercase rounded">
+            TUTUP
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

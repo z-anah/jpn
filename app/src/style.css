@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+body,
+html {
+  color-scheme: light;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  background-color: #ffc666; /* Desktop background wrapper */
+  height: 100%;
+}
+
+html.dark,
+html.dark body {
+  color-scheme: dark;
+  background-color: #0f172a;
+}
+
+html.dark #app {
+  background-color: #0f172a;
+}
+
+.jp-font {
+  font-family:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: #ffffff;
+  position: relative;
+  overflow-x: hidden;
+}
+
+[v-cloak] {
+  display: none;
+}

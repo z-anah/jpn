@@ -1,0 +1,1 @@
+import{k as e}from"./index-CZ4l56t1.js";var t=e(`hiragana`),n=e(`seion`),r=e(!0),i=e(`hiragana`),a=e(`ALL`),o=e(``),s=e(`hiragana`);function c(){return{chartScript:t,chartTab:n,showRomaji:r,mnemonicScript:i,mnemonicLang:a,mnemonicSearch:o,orderScript:s}}export{c as t};

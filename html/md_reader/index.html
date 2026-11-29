@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Md Reader</title>
+
+    <!-- Google Fonts: Inter & JetBrains Mono & Noto Sans JP & Material Symbols (icons) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="tailwind.config.js"></script>
+
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+    <!-- Markdown and math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.1.4/lib/index.umd.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+    class="bg-white text-mono-950 dark:bg-mono-950 dark:text-mono-50 antialiased selection:bg-mono-900 selection:text-white dark:selection:bg-white dark:selection:text-mono-950 transition-colors duration-200">
+    <div id="app" class="min-h-screen flex flex-col" @dragenter.prevent.stop="handleDragEnter"
+        @dragover.prevent.stop="handleDragOver" @dragleave.prevent.stop="handleDragLeave"
+        @drop.prevent.stop="handleDrop">
+
+        <!-- Hidden File Input -->
+        <input ref="fileInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden"
+            @change="handleFileUpload">
+
+        <!-- ========================================================= -->
+        <!-- INITIAL STATE: ONLY CENTERED BIG SQUARE DROPZONE           -->
+        <!-- ========================================================= -->
+        <template v-if="!hasFileLoaded">
+            <!-- Centered Big Square Dropzone -->
+            <main class="flex-1 flex items-center justify-center p-6">
+                <div @click="triggerFilePicker" @dragenter.prevent.stop="handleDragEnter"
+                    @dragover.prevent.stop="handleDragOver" @drop.prevent.stop="handleDrop" role="button" tabindex="0"
+                    @keydown.enter.prevent="triggerFilePicker" @keydown.space.prevent="triggerFilePicker"
+                    :class="isDragging 
+                        ? 'border-mono-950 dark:border-white bg-mono-100 dark:bg-mono-900 scale-[1.015]' 
+                        : 'border-mono-300 dark:border-mono-800 bg-mono-50/70 dark:bg-mono-900/40 hover:border-mono-900 dark:hover:border-mono-400 hover:bg-mono-100/70 dark:hover:bg-mono-900/80'"
+                    class="group aspect-square w-full max-w-[360px] sm:max-w-[420px] rounded-3xl border-2 border-dashed flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all duration-200 select-none">
+
+                    <div :class="isDragging ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950' : 'bg-white dark:bg-mono-900 text-mono-900 dark:text-mono-100 border border-mono-200 dark:border-mono-800 group-hover:border-mono-400 dark:group-hover:border-mono-600'"
+                        class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">upload_file</span>
+                    </div>
+
+                    <p class="text-lg font-semibold tracking-tight text-mono-950 dark:text-mono-50">
+                        {{ isDragging ? 'Release to open file' : 'Drop file here' }}
+                    </p>
+                    <p class="text-xs sm:text-sm text-mono-500 dark:text-mono-400 mt-2">
+                        <span class="font-mono text-mono-700 dark:text-mono-300">.md</span> / <span
+                            class="font-mono text-mono-700 dark:text-mono-300">.txt</span>
+                    </p>
+                </div>
+            </main>
+        </template>
+
+        <!-- ========================================================= -->
+        <!-- READER STATE: DISPLAYED ONCE A MARKDOWN FILE IS LOADED    -->
+        <!-- ========================================================= -->
+        <template v-else>
+            <!-- Full-Screen Drag & Drop Overlay when replacing an open file -->
+            <div v-if="isDragging"
+                class="fixed inset-0 z-50 bg-white/90 dark:bg-mono-950/90 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none">
+                <div
+                    class="aspect-square w-full max-w-[340px] border-2 border-dashed border-mono-900 dark:border-mono-100 rounded-3xl p-8 flex flex-col items-center justify-center text-center bg-mono-50 dark:bg-mono-900 shadow-2xl">
+                    <span class="material-symbols-outlined text-[48px] mx-auto mb-4 text-mono-900 dark:text-mono-100"
+                        aria-hidden="true">upload_file</span>
+                    <p class="text-lg font-semibold tracking-tight">Drop New Markdown File</p>
+                    <p class="text-xs text-mono-500 dark:text-mono-400 mt-1">Replaces current document</p>
+                </div>
+            </div>
+
+            <!-- Closes voice/speed popovers when clicking outside them -->
+            <div v-if="showVoiceMenu || showSpeedMenu || showModeMenu" class="fixed inset-0 z-20"
+                @click="showVoiceMenu = false; showSpeedMenu = false; showModeMenu = false"></div>
+
+            <!-- Top Navigation Bar -->
+            <header
+                class="sticky top-0 z-30 border-b border-mono-200 dark:border-mono-800 bg-white/85 dark:bg-mono-950/85 backdrop-blur-md">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+                    <!-- Brand & Active File Info -->
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="truncate">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-mono-100 dark:bg-mono-900 text-mono-700 dark:text-mono-300 border border-mono-200 dark:border-mono-800 truncate max-w-[160px] sm:max-w-[260px]">
+                                    {{ fileName }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Controls: Open Another, Close to Dropzone, Editor Toggle, and TTS -->
+                    <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+
+                        <!-- Open Another File Button -->
+                        <button @click="triggerFilePicker" title="Open another file" aria-label="Open another file"
+                            class="icon-btn bg-white dark:bg-mono-900 text-mono-900 dark:text-mono-100 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                        </button>
+
+                        <!-- Toggle Raw Editor Button -->
+                        <button @click="showEditor = !showEditor" title="Toggle editor" aria-label="Toggle editor"
+                            :class="showEditor ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                            class="icon-btn">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                        </button>
+
+                        <!-- Close File / Return to Dropzone Button -->
+                        <button @click="closeFile" title="Close file and return to dropzone" aria-label="Close file"
+                            class="icon-btn bg-white dark:bg-mono-900 text-mono-700 dark:text-mono-300 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                        </button>
+
+                        <!-- Voice Picker -->
+                        <div v-if="jpVoices.length > 0" class="relative">
+                            <button @click="showVoiceMenu = !showVoiceMenu; showSpeedMenu = false; showModeMenu = false" title="Voice"
+                                aria-label="Voice" :aria-expanded="showVoiceMenu"
+                                :class="showVoiceMenu ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                                class="icon-btn">
+                                <span class="material-symbols-outlined text-[18px]"
+                                    aria-hidden="true">record_voice_over</span>
+                            </button>
+                            <div v-if="showVoiceMenu"
+                                class="absolute right-0 top-full mt-2 z-50 w-64 max-h-72 overflow-y-auto rounded-lg border border-mono-200 dark:border-mono-700 bg-white dark:bg-mono-900 shadow-lg py-1">
+                                <button v-for="v in jpVoices" :key="v.voiceURI" @click="chooseVoice(v.voiceURI)"
+                                    :class="v.voiceURI === selectedVoiceURI ? 'font-semibold text-mono-950 dark:text-white' : 'text-mono-700 dark:text-mono-300'"
+                                    class="block w-full text-left px-3 py-1.5 text-xs truncate hover:bg-mono-100 dark:hover:bg-mono-800">
+                                    {{ formatVoiceName(v) }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Read Mode Picker -->
+                        <div class="relative">
+                            <button @click="showModeMenu = !showModeMenu; showVoiceMenu = false; showSpeedMenu = false" title="Read mode"
+                                aria-label="Read mode" :aria-expanded="showModeMenu"
+                                :class="showModeMenu ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                                class="icon-btn">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+                            </button>
+                            <div v-if="showModeMenu"
+                                class="absolute right-0 top-full mt-2 z-50 w-56 rounded-lg border border-mono-200 dark:border-mono-700 bg-white dark:bg-mono-900 shadow-lg py-1">
+                                <button v-for="m in readModeOptions" :key="m.value" @click="chooseReadMode(m.value)"
+                                    :class="m.value === readMode ? 'font-semibold text-mono-950 dark:text-white' : 'text-mono-700 dark:text-mono-300'"
+                                    class="block w-full text-left px-3 py-1.5 text-xs hover:bg-mono-100 dark:hover:bg-mono-800">
+                                    {{ m.label }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Speed Picker -->
+                        <div class="relative">
+                            <button @click="showSpeedMenu = !showSpeedMenu; showVoiceMenu = false; showModeMenu = false" title="Speed"
+                                aria-label="Speed" :aria-expanded="showSpeedMenu"
+                                :class="showSpeedMenu ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                                class="icon-btn">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">speed</span>
+                            </button>
+                            <div v-if="showSpeedMenu"
+                                class="absolute right-0 top-full mt-2 z-50 w-24 rounded-lg border border-mono-200 dark:border-mono-700 bg-white dark:bg-mono-900 shadow-lg py-1">
+                                <button v-for="r in speedOptions" :key="r" @click="chooseSpeed(r)"
+                                    :class="r === speechRate ? 'font-semibold text-mono-950 dark:text-white' : 'text-mono-700 dark:text-mono-300'"
+                                    class="block w-full text-left px-3 py-1.5 text-xs font-mono hover:bg-mono-100 dark:hover:bg-mono-800">
+                                    {{ r }}x
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Play All -->
+                        <button @click="playAllJapanese" title="Play all" aria-label="Play all"
+                            class="icon-btn bg-white dark:bg-mono-900 text-mono-900 dark:text-mono-100 border-mono-300 dark:border-mono-700 hover:bg-mono-950 hover:text-white dark:hover:bg-white dark:hover:text-mono-950">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                        </button>
+
+                        <!-- Stop -->
+                        <button v-if="currentlySpeakingId !== null" @click="stopSpeaking" title="Stop" aria-label="Stop"
+                            class="icon-btn bg-mono-900 text-white border-mono-900 dark:bg-white dark:text-mono-950 dark:border-white hover:opacity-85">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stop</span>
+                        </button>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Reader Workspace -->
+            <main>
+                <div>
+
+                    <!-- Collapsible Raw Markdown Editor Pane -->
+                    <section v-if="showEditor"
+                        class="flex flex-col rounded-xl border border-mono-200 dark:border-mono-800 bg-mono-50 dark:bg-mono-900 overflow-hidden lg:sticky lg:top-24">
+                        <div
+                            class="px-4 py-2.5 border-b border-mono-200 dark:border-mono-800 flex items-center justify-between bg-mono-100/70 dark:bg-mono-900">
+                            <span
+                                class="text-xs font-mono uppercase tracking-wider text-mono-600 dark:text-mono-400 font-semibold">Markdown
+                                Source</span>
+                            <button @click="closeFile"
+                                class="text-xs px-2 py-1 rounded hover:bg-mono-200 dark:hover:bg-mono-800 text-mono-600 dark:text-mono-400 transition-colors">
+                                Close File
+                            </button>
+                        </div>
+                        <textarea v-model="rawMarkdown" placeholder="Edit Markdown source..." spellcheck="false"
+                            class="w-full h-[420px] lg:h-[calc(100vh-13rem)] p-4 bg-white dark:bg-mono-950 text-mono-900 dark:text-mono-100 font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+                    </section>
+
+                    <!-- Rendered Markdown Reader Pane -->
+                    <article
+                        class="rounded-xl border border-mono-200 dark:border-mono-800 bg-white dark:bg-mono-950 p-6 sm:p-10 shadow-sm">
+                        <div v-if="!rawMarkdown.trim()" class="py-16 text-center">
+                            <p class="text-mono-500 dark:text-mono-400 text-sm mb-4">This file is empty.</p>
+                            <button @click="closeFile"
+                                class="px-4 py-2 text-xs font-medium rounded-lg border border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-900">
+                                Return to Dropzone
+                            </button>
+                        </div>
+
+                        <!-- Rendered HTML Container with Event Delegation for Cell TTS Buttons -->
+                        <div v-else ref="renderedContainer" @click="handleRenderedClick" class="md-content 
+                                    prose-headings:border-mono-200 dark:prose-headings:border-mono-800
+                                    [&_h1]:border-mono-200 dark:[&_h1]:border-mono-800
+                                    [&_h2]:border-mono-200 dark:[&_h2]:border-mono-800
+                                    [&_hr]:border-mono-200 dark:[&_hr]:border-mono-800
+                                    [&_blockquote]:border-mono-900 dark:[&_blockquote]:border-mono-200 [&_blockquote]:text-mono-600 dark:[&_blockquote]:text-mono-400
+                                    [&_code:not(pre_code)]:bg-mono-100 dark:[&_code:not(pre_code)]:bg-mono-900 [&_code:not(pre_code)]:text-mono-900 dark:[&_code:not(pre_code)]:text-mono-100
+                                    [&_pre]:bg-mono-50 dark:[&_pre]:bg-mono-900 [&_pre]:border-mono-200 dark:[&_pre]:border-mono-800
+                                    [&_.md-table-wrapper]:border-mono-200 dark:[&_.md-table-wrapper]:border-mono-800
+                                    [&_th]:bg-mono-100/80 dark:[&_th]:bg-mono-900 [&_th]:text-mono-700 dark:[&_th]:text-mono-300 [&_th]:border-mono-200 dark:[&_th]:border-mono-800
+                                    [&_td]:border-mono-200 dark:[&_td]:border-mono-800
+                                    [&_tr:hover_td]:bg-mono-50/80 dark:[&_tr:hover_td]:bg-mono-900/40"
+                            v-html="processedHtml">
+                        </div>
+                    </article>
+
+                </div>
+            </main>
+        </template>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
