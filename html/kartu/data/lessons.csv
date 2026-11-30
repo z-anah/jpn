@@ -29,3 +29,4 @@ MNNI06-k-2-makanan_dan_minuman,MOD-29,2 Makanan Dan Minuman,data/MNNI06/k/2-maka
 MNNI06-k-3-barang_dan_tempat,MOD-30,3 Barang Dan Tempat,data/MNNI06/k/3-barang_dan_tempat.csv
 MNNI06-k-4-keterangan_waktu_dan_ajakan,MOD-31,4 Keterangan Waktu Dan Ajakan,data/MNNI06/k/4-keterangan_waktu_dan_ajakan.csv
 MNNI06-u-1-makan_dan_ajakan,MOD-32,1 Makan Dan Ajakan,data/MNNI06/u/1-makan_dan_ajakan.csv
+jam,MOD-33,Jam,data/jam.csv
