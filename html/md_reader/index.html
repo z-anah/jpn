@@ -183,6 +183,30 @@
                             </div>
                         </div>
 
+                        <!-- Hide Table Meanings Button -->
+                        <button @click="hideTableMeanings = !hideTableMeanings" title="Hide meanings in table" aria-label="Hide meanings"
+                            :class="hideTableMeanings ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                            class="icon-btn text-xs">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span>
+                        </button>
+
+                        <!-- Hide Japanese and Romaji Button -->
+                        <button @click="hidJapaneseAndRomaji = !hidJapaneseAndRomaji" title="Hide Japanese and Romaji" aria-label="Hide Japanese and Romaji"
+                            :class="hidJapaneseAndRomaji ? 'bg-mono-950 text-white dark:bg-white dark:text-mono-950 border-mono-950 dark:border-white' : 'bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800'"
+                            class="icon-btn text-xs">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span>
+                        </button>
+
+                        <!-- Text Size Controls -->
+                        <button @click="zoomOut" title="Smaller text" aria-label="Smaller text" :disabled="textScale <= 70"
+                            class="icon-btn bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800 disabled:opacity-40">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span>
+                        </button>
+                        <button @click="zoomIn" title="Larger text" aria-label="Larger text" :disabled="textScale >= 200"
+                            class="icon-btn bg-white dark:bg-mono-900 text-mono-800 dark:text-mono-200 border-mono-300 dark:border-mono-700 hover:bg-mono-100 dark:hover:bg-mono-800 disabled:opacity-40">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_in</span>
+                        </button>
+
                         <!-- Play All -->
                         <button @click="playAllJapanese" title="Play all" aria-label="Play all"
                             class="icon-btn bg-white dark:bg-mono-900 text-mono-900 dark:text-mono-100 border-mono-300 dark:border-mono-700 hover:bg-mono-950 hover:text-white dark:hover:bg-white dark:hover:text-mono-950">
@@ -232,7 +256,7 @@
                         </div>
 
                         <!-- Rendered HTML Container with Event Delegation for Cell TTS Buttons -->
-                        <div v-else ref="renderedContainer" @click="handleRenderedClick" class="md-content 
+                        <div v-else ref="renderedContainer" @click="handleRenderedClick" :style="{ fontSize: textScale + '%' }" class="md-content 
                                     prose-headings:border-mono-200 dark:prose-headings:border-mono-800
                                     [&_h1]:border-mono-200 dark:[&_h1]:border-mono-800
                                     [&_h2]:border-mono-200 dark:[&_h2]:border-mono-800

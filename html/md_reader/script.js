@@ -371,6 +371,11 @@ createApp({
             return /romaji|rōmaji|romanji|romanization|ローマ字/.test(normalized);
         };
 
+        const isMeaningHeader = (headerText) => {
+            const normalized = (headerText || '').trim().toLowerCase();
+            return /meaning|definition|arti|meanings|definitions/.test(normalized);
+        };
+
         const hasSignificantJapaneseContent = (cellTexts) => {
             const nonEmpty = cellTexts.filter(t => t.trim().length > 0);
             if (nonEmpty.length === 0) return false;
@@ -453,11 +458,14 @@ createApp({
                 const colCount = headerCells.length;
                 const jpColIndices = new Set();
                 const romajiColIndices = new Set();
+                const meaningColIndices = new Set();
 
-                // 1. Check column headers for Japanese indicators
+                // 1. Check column headers for Japanese indicators and meanings
                 headerCells.forEach((cell, colIdx) => {
                     const text = getCellText(cell);
-                    if (isRomajiHeader(text)) {
+                    if (isMeaningHeader(text)) {
+                        meaningColIndices.add(colIdx);
+                    } else if (isRomajiHeader(text)) {
                         romajiColIndices.add(colIdx);
                     } else if (isJapaneseHeader(text)) {
                         jpColIndices.add(colIdx);
@@ -468,7 +476,7 @@ createApp({
                 const bodyRows = rows.slice(1);
                 if (bodyRows.length > 0) {
                     for (let colIdx = 0; colIdx < colCount; colIdx++) {
-                        if (jpColIndices.has(colIdx) || romajiColIndices.has(colIdx)) continue;
+                        if (jpColIndices.has(colIdx) || romajiColIndices.has(colIdx) || meaningColIndices.has(colIdx)) continue;
                         const colTexts = bodyRows.map(r => {
                             const cells = r.querySelectorAll('td, th');
                             return cells[colIdx] ? getCellText(cells[colIdx]) : '';
@@ -481,7 +489,24 @@ createApp({
 
                 totalJpCols += jpColIndices.size;
 
-                // 3. Inject TTS buttons: Japanese columns always; other columns (English) in English mode.
+                // 3. Apply hiding: change text color to match background
+                // Hide meanings if hideTableMeanings is true
+                // Hide Japanese and Romaji if hidJapaneseAndRomaji is true
+                rows.forEach((row) => {
+                    const cells = Array.from(row.querySelectorAll('td, th'));
+                    cells.forEach((cell, colIdx) => {
+                        const shouldHideMeaning = hideTableMeanings.value && meaningColIndices.has(colIdx);
+                        const shouldHideJpRomaji = hidJapaneseAndRomaji.value && (jpColIndices.has(colIdx) || romajiColIndices.has(colIdx));
+                        
+                        if (shouldHideMeaning || shouldHideJpRomaji) {
+                            // Change text color to match background (invisible)
+                            cell.style.color = 'var(--hide-text-color, transparent)';
+                            cell.classList.add('hidden-column-text');
+                        }
+                    });
+                });
+
+                // 4. Inject TTS buttons: Japanese columns always; other columns (English) in English mode.
                 // Romaji columns are never read.
                 bodyRows.forEach((row) => {
                     const cells = Array.from(row.querySelectorAll('td'));
@@ -567,6 +592,11 @@ createApp({
             speechRate.value = rate;
             showSpeedMenu.value = false;
         };
+        const textScale = ref(100);
+        const zoomIn = () => { textScale.value = Math.min(textScale.value + 10, 200); };
+        const zoomOut = () => { textScale.value = Math.max(textScale.value - 10, 70); };
+        const hideTableMeanings = ref(false);
+        const hidJapaneseAndRomaji = ref(false);
         const showModeMenu = ref(false);
         const chooseReadMode = (mode) => {
             readMode.value = mode;
@@ -584,6 +614,11 @@ createApp({
             readMode,
             readModeOptions,
             chooseReadMode,
+            textScale,
+            zoomIn,
+            zoomOut,
+            hideTableMeanings,
+            hidJapaneseAndRomaji,
             fileName,
             rawMarkdown,
             showEditor,

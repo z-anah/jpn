@@ -19,7 +19,7 @@
 
 /* Markdown Typography Styling (Strict Black/White/Grey) */
 .md-content h1 {
-    font-size: 1.875rem;
+    font-size: 1.875em;
     font-weight: 700;
     letter-spacing: -0.025em;
     margin-top: 0;
@@ -29,7 +29,7 @@
 }
 
 .md-content h2 {
-    font-size: 1.375rem;
+    font-size: 1.375em;
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-top: 2rem;
@@ -39,7 +39,7 @@
 }
 
 .md-content h3 {
-    font-size: 1.125rem;
+    font-size: 1.125em;
     font-weight: 600;
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
@@ -85,7 +85,7 @@
 
 .md-content pre {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
+    font-size: 0.85em;
     padding: 1rem;
     border-radius: 0.5rem;
     overflow-x: auto;
@@ -121,7 +121,7 @@
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-size: 0.9375rem;
+    font-size: 0.9375em;
 }
 
 .md-content th {
@@ -129,7 +129,7 @@
     padding: 0.75rem 1rem;
     border-bottom-width: 1px;
     white-space: nowrap;
-    font-size: 0.8125rem;
+    font-size: 0.8125em;
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -228,4 +228,13 @@
     border-radius: 0.5rem;
     border-width: 1px;
     transition: background-color 150ms, color 150ms, opacity 150ms;
+}
+
+/* Hidden column text - match text color to background */
+.hidden-column-text {
+    color: #f5f5f5;
+}
+
+.dark .hidden-column-text {
+    color: #0f0f0f;
 }
