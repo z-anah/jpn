@@ -1,127 +1,163 @@
-## 1. Pola Kalimat Utama
+# 🇯🇵 Bab 5: Pergi, Datang, dan Pulang
 
-### A. Pola Perpindahan Tempat ($Tempat$ へ いきます / きます / かえります)
+## 1. Ringkasan Cepat Partikel Utama
 
-Menyatakan pergerakan menuju suatu tempat.
+Gunakan panduan ini untuk menghafal fungsi partikel dalam Bab 5 secara instan:
 
-* **いきます** (*ikimasu*) : Pergi
-* **きます** (*kimasu*) : Datang
-* **かえります** (*kaerimasu*) : Pulang / Kembali
+### **Tabel Penjelasan Partikel**
 
-> **Catatan Partikel へ (*he*):** Huruf hiragana `へ` jika berfungsi sebagai partikel arah/tujuan, **dibaca "e"**.
+| Partikel |Arti| Fungsi                                           | Catatan Khusus                                          |
+| -------- | -------|----------------------------------------- | ------------------------------------------------------- |
+| へ (e)    | ke / menuju | Menunjukkan arah atau tujuan tempat.             | Ditulis `へ` (*he*), tetapi dibaca **e**.                |
+| で (de)   | dengan / menggunakan | Menunjukkan alat transportasi.                   | Jalan kaki menggunakan **あるいて (aruite)** tanpa で.       |
+| と (to)   | dengan | Menunjukkan kebersamaan dengan orang atau hewan. | Sendirian menggunakan **ひとりで (hitori de)**, bukan と.    |
+| に (ni)   | pada / di | Menunjukkan waktu spesifik.                      | Kata tanya **いつ (itsu)** tidak menggunakan に.           |
+| も (mo)   | juga / pun | Menunjukkan penyangkalan menyeluruh.             | Kata tanya + も + bentuk negatif (\~ません).                |
+| ～よ (yo)  | lho / ya | Penegasan atau memberikan informasi baru.        | Memberi tahu sesuatu yang belum diketahui lawan bicara. |
+| ～ね (ne)  | ya / kan | Konfirmasi atau meminta persetujuan.             | Meminta validasi lawan bicara, seperti "... ya kan?".   |
 
-**Pola:** $Tempat$ へ いきます / きます / かえります
-**Contoh:**
+### **Tabel Contoh Kalimat**
 
-* とうきょう**へ** いきます。
-*(Toukyou **e** ikimasu.)*
-(Saya) pergi **ke** Tokyo.
-* **Q:** どこへ いきますか。
-*(Doko e ikimasu ka?)*
-(Anda) pergi ke mana?
-* **A:** どこへ**も** いきません。
-*(Doko e **mo** ikimasen.)*
-(Saya) tidak pergi ke mana-mana. *(Partikel も + bentuk negatif berarti "tidak ... sama sekali").*
-
----
-
-### B. Alat Transportasi ($Alat$ で いきます / きます / かえります)
-
-Partikel **で (*de*)** digunakan untuk menunjukkan **sarana atau alat transportasi** yang digunakan.
-
-**Pola:** $Alat Transportasi$ で いきます / きます / かえります
-**Contoh:**
-
-* バス**で** いきます。
-*(Basu **de** ikimasu.)*
-(Saya) pergi **dengan** bus.
-* **Q:** なんで にほんへ きましたか。
-*(Nan de Nihon e kimashita ka?)*
-Datang ke Jepang dengan (naik) apa?
-* **A:** ひこうき**で** きました。
-*(Hikouki **de** kimashita.)*
-Datang dengan pesawat.
-
-> **Pengecualian (Jalan Kaki):** Jika pergi dengan berjalan kaki, **tidak menggunakan partikel で**, melainkan langsung **あるいて (*aruite*)**.
-> * *Contoh:* うちへ **あるいて** かえります。 *(Uchi e aruite kaerimasu.)* $\rightarrow$ Pulang ke rumah jalan kaki.
-> 
-> 
+| Partikel | Bahasa Jepang      | Romaji                             | Arti Indonesia               |
+| -------- | ------------------ | ---------------------------------- | ---------------------------- |
+| へ        | きょうとへ いきます。        | Kyouto e ikimasu.                  | Pergi ke Kyoto.              |
+| で        | でんしゃで いきます。        | Densha de ikimasu.                 | Pergi naik kereta.           |
+| と        | かぞくと きました。         | Kazoku to kimashita.               | Datang bersama keluarga.     |
+| に        | さんがつにじゅうごにちに いきます。 | Sangatsu nijuu gonichi ni ikimasu. | Pergi pada tanggal 25 Maret. |
+| も        | どこも いきません。         | Doko mo ikimasen.                  | Tidak pergi ke mana pun.     |
+| ～よ       | いけませんよ。            | Ikemasen yo.                       | Tidak bisa, lho!             |
+| ～ね       | そうですね。             | Sou desu ne.                       | Benar, ya.                   |
 
 ---
 
-### C. Melakukan Sesuatu Bersama Orang Lain ($Orang$ と $Kata Kerja$)
+## 2. Pola Kalimat & Tata Bahasa
 
-Partikel **と (*to*)** digunakan untuk menyatakan **"bersama dengan"** seseorang.
+### A. Perpindahan Tempat
 
-**Pola:** $Orang$ と $Kata Kerja$
-**Contoh:**
+```md
+[Tempat] へ いきます / きます / かえります
+```
 
-* ともだち**と** にほんへ きました。
-*(Tomodachi **to** Nihon e kimashita.)*
-(Saya) datang ke Jepang **bersama** teman.
-* **Q:** だれと とうきょうへ いきますか。
-*(Dare to Toukyou e ikimasu ka?)*
-Pergi ke Tokyo dengan siapa?
-* **A:** **ひとりで** いきます。
-*(Hitori de ikimasu.)*
-(Saya) pergi **sendirian** (*hitori de* = sendirian, tanpa partikel *to*).
+* **いきます** (*ikimasu*) = Pergi
+* **きます** (*kimasu*) = Datang
+* **かえります** (*kaerimasu*) = Pulang / Kembali
+* *Contoh:* にほん**へ** いきます。 *(Pergi ke Jepang.)*
+
+### B. Penyangkalan Total (`Kata Tanya + も`)
+
+```md
+[Kata Tanya] も [Kata Kerja Negatif]
+```
+
+* **どこ [へ] も いきません / いきませんでした** = Tidak pergi ke mana-mana / ke mana pun.
+* **なにも たべません** = Tidak makan apa-apa.
+* **だれも きませんでした** = Tidak datang siapa-siapa.
+* *Catatan tambahan:* Bentuk keinginan menggunakan `~たいです` (ingin...), negatifnya `~たくないです` (tidak ingin...). Contoh: *いきたくないです* (tidak ingin pergi).
+
+### C. Alat Transportasi
+
+```md
+[Transportasi] で いきます / きます / かえります
+```
+
+* *Contoh:* バス**で** かえります。 *(Pulang naik bus.)*
+* **Pengecualian (Jalan Kaki):** えきから **あるいて** かえりました。 *(Pulang berjalan kaki dari stasiun.)*
+
+### D. Bersama Orang Lain
+
+```md
+[Orang] と [Kata Kerja]
+```
+
+* *Contoh:* ともだち**と** とうきょうへ いきます。 *(Pergi ke Tokyo bersama teman.)*
+* **Pengecualian (Sendirian):** **ひとりで** いきます。 *(Pergi sendirian.)*
+
+### E. Menanyakan Waktu (`いつ`) & Ungkapan Persetujuan
+
+* **いつ** (*itsu* = kapan) tidak memerlukan partikel **に**.
+* **Tanya:** **いつ** にほんへ きましたか。 *(Kapan datang ke Jepang?)*
+* **Jawab:** せんしゅう きました。 *(Datang minggu lalu.)* / さんがつにじゅうごにち**に** きました。 *(Datang pada 25 Maret.)*
+
+
+* **そうですね** (*sou desu ne*) = Digunakan saat **setuju/sependapat** dengan lawan bicara. *(Beda dengan そうですか / sou desu ka yang berarti "Oh, begitu ya" saat menerima info baru).*
 
 ---
 
-### D. Penanda Waktu Lampau: いつ (*Itsu*) & ～ね (*~ne*)
+## 3. Daftar Kosakata Terkelompok
 
-* **いつ** (*itsu*) : Kapan? (Tidak memakai partikel *ni* di belakangnya).
-* **～ね** (*~ne*) : Partikel di akhir kalimat untuk meminta persetujuan atau menegaskan kesan ("...ya kan?").
+### 🏃 Kata Kerja
 
-**Contoh:**
-
-* **Q:** いつ にほんへ きましたか。
-*(Itsu Nihon e kimashita ka?)*
-Kapan (Anda) datang ke Jepang?
-* **A:** さんがつ に きました。
-*(San-gatsu ni kimashita.)*
-Datang pada bulan Maret.
-
----
-
-## 2. Kosakata Penting (Hiragana & Katakana)
-
-| Bahasa Jepang | Romaji | Arti |
+| Kanji/Kana | Romaji | Arti |
 | --- | --- | --- |
-| いきます | *ikimasu* | Pergi |
-| きます | *kimasu* | Datang |
-| かえります | *kaerimasu* | Pulang / Kembali |
-| がっこう | *gakkou* | Sekolah |
-| スーパー | *suupaa* | Supermarket |
-| えき | *eki* | Stasiun |
-| ひこうき | *hikouki* | Pesawat terbang |
-| ふね | *fune* | Kapal laut |
-| でんしゃ | *densha* | Kereta listrik |
-| ちかてつ | *chikatetsu* | Kereta bawah tanah (Subway) |
-| しんかんせん | *shinkansen* | Kereta cepat Shinkansen |
-| バス | *basu* | Bus |
-| タクシー | *takushii* | Taksi |
-| じてんしゃ | *jitensha* | Sepeda |
-| あるいて | *aruite* | Jalan kaki |
-| ひと / ともだち | *hito / tomodachi* | Orang / Teman |
-| かれ / かのじょ | *kare / kanojo* | Dia (laki-laki/pacar) / Dia (perempuan/pacar) |
-| かぞく | *kazoku* | Keluarga |
-| ひとりで | *hitori de* | Sendirian |
-| せんしゅう / こんしゅう / らいしゅう | *senshuu / konshuu / raishuu* | Minggu lalu / Minggu ini / Minggu depan |
-| せんげつ / こんげつ / らいげつ | *sengetsu / kongetsu / raigetsu* | Bulan lalu / Bulan ini / Bulan depan |
-| きょねん / ことし / らいねん | *kyonen / kotoshi / rainen* | Tahun lalu / Tahun ini / Tahun depan |
-| ～がつ | *~gatsu* | Bulan ... (Contoh: *ichi-gatsu* = Januari) |
-| ついたち / ふつか / みっか | *tsuitachi / futsuka / mikka* | Tanggal 1 / Tanggal 2 / Tanggal 3 |
-| なんにち | *nan-nichi* | Tanggal berapa / Berapa hari |
-| いつ | *itsu* | Kapan |
-| ～ばんせん | *~bansen* | Jalur / Peron nomor ... |
-| つぎの | *tsugi no* | Berikutnya / Yang selanjutnya |
-| どうも ありがとうございます | *doumo arigatou gozaimasu* | Terima kasih banyak |
+| いきます | *ikimasu* | pergi |
+| きます | *kimasu* | datang |
+| かえります | *kaerimasu* | pulang / kembali |
+| たべます | *tabemasu* | makan |
+| おきます | *okimasu* | bangun |
+
+### 🏢 Tempat & Fasilitas
+
+| Kanji/Kana | Romaji | Arti |
+| --- | --- | --- |
+| がっこう | *gakkou* | sekolah |
+| スーパー | *suupaa* | supermarket / pasar swalayan |
+| えき | *eki* | stasiun |
+| ぎんこう | *ginkou* | bank |
+| びょういん | *byouin* | rumah sakit |
+| びよういん | *biyouin* | salon *(hati-hati tertukar dengan byouin)* |
+| じたく | *jitaku* | rumah sendiri / kampung halaman |
+
+### 🚆 Transportasi & Istilah Stasiun
+
+| Kanji/Kana | Romaji | Arti |
+| --- | --- | --- |
+| ひこうき | *hikouki* | pesawat terbang |
+| ふね | *fune* | kapal laut |
+| でんしゃ | *densha* | kereta rel listrik |
+| ちかてつ | *chikatetsu* | kereta bawah tanah (subway) |
+| しんかんせん | *shinkansen* | kereta super cepat |
+| バス | *basu* | bus |
+| タクシー | *takushii* | taksi |
+| じてんしゃ | *jitensha* | sepeda |
+| あるいて | *aruite* | dengan berjalan kaki |
+| いちばんせん | *ichiban-sen* | peron nomor 1 |
+| ふつう | *futsuu* | kereta biasa (lokal) |
+| きゅうこう | *kyuukou* | kereta ekspres |
+| とっきゅう | *tokkyuu* | kereta super ekspres |
+
+### 👥 Orang & Hubungan
+
+| Kanji/Kana | Romaji | Arti |
+| --- | --- | --- |
+| ひと | *hito* | orang |
+| ともだち | *tomodachi* | teman |
+| かれ | *kare* | dia (laki-laki) / pacar laki-laki |
+| かのじょ | *kanojo* | dia (perempuan) / pacar perempuan |
+| かぞく | *kazoku* | keluarga |
+| ひとりで | *hitori de* | sendirian |
 
 ---
 
-## 💡 Tips Cepat Bab 5:
+## 4. Keterangan Waktu (Matriks Waktu)
 
-1. Huruf partikel arah **へ (*he*)** selalu dibaca **"e"**, bukan "he".
-2. Gunakan **で (*de*)** untuk alat transportasi (*kuruma de*), kecuali jalan kaki cukup **あるいて (*aruite*)**.
-3. Gunakan **と (*to*)** untuk "bersama orang lain", dan **ひとりで (*hitori de*)** jika pergi sendirian.
+Pola perubahan waktu ini sangat sering keluar di ujian—hafalkan berdasarkan kolomnya:
+
+| Satuan | Lalu | Ini / Sekarang | Depan |
+| --- | --- | --- | --- |
+| **Minggu** | せんしゅう (*senshuu*) | こんしゅう (*konshuu*) | らいしゅう (*raishuu*) |
+| **Bulan** | せんげつ (*sengetsu*) | こんげつ (*kongetsu*) | らいげつ (*raigetsu*) |
+| **Tahun** | きょねん (*kyonen*) | ことし (*kotoshi*) | らいねん (*rainen*) |
+
+**Tanggal & Waktu Penting Lainnya:**
+
+| Kata | Romaji | Arti |
+| --- | --- | --- |
+| ついたち | *tsuitachi* | Tanggal 1 |
+| ふつか | *futsuka* | Tanggal 2 / 2 hari |
+| みっか | *mikka* | Tanggal 3 / 3 hari |
+| いつか | *itsuka* | Tanggal 5 / suatu hari |
+| はつか | *hatsuka* | Tanggal 20 / 20 hari |
+| たんじょうび | *tanjoubi* | Hari ulang tahun |
+| またこんご | *mata kongo* | Lain kali |
+
+---
