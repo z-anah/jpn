@@ -428,6 +428,14 @@
             title="Putar Suara Lambat (0.65x)">
             <span>0.6x</span>
           </button>
+
+          <!-- Hands-free mode toggle (tahap 2 & 3) -->
+          <button v-if="selectedStageId === 2 || selectedStageId === 3" @click="toggleAutoMode"
+            class="game-btn px-2.5 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-1"
+            :class="autoMode ? 'bg-mono-950 text-mono-50 border-mono-950 dark:bg-mono-50 dark:text-mono-950 dark:border-mono-50' : 'border-mono-300 dark:border-mono-700 bg-mono-50 dark:bg-mono-900'"
+            title="Mode otomatis tanpa sentuh (lanjut sendiri)">
+            <span>{{ autoMode ? 'Auto: ON' : 'Auto: OFF' }}</span>
+          </button>
         </div>
 
         <!-- Right Side (Primary Right-Thumb Cluster): Audio Replay + Reveal / Self-Eval -->

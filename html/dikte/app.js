@@ -6,7 +6,8 @@ createApp({
     const screen = ref('home'); // 'home' | 'play' | 'complete'
     const chapters = [
       { key: 'bab-001', code: 'BAB 1', title: 'Perkenalan', file: 'data/bab-001.csv' },
-      { key: 'bab-002', code: 'BAB 2', title: '', file: 'data/bab-002.csv' }
+      { key: 'bab-002', code: 'BAB 2', title: '', file: 'data/bab-002.csv' },
+      { key: 'bab-008', code: 'BAB 8', title: '', file: 'data/bab-008.csv' }
     ];
     const chapterData = ref({});
     const selectedChapterKeys = ref(['bab-001']);
@@ -129,6 +130,13 @@ createApp({
     const selectedStageId = ref(1);
     const shuffleMode = ref(false);
     const stage2ShowText = ref(false);
+
+    // Hands-free mode (tahap 2 & 3): play audio -> jeda menebak -> reveal -> kartu berikutnya
+    const autoMode = ref(false);
+    const AUTO_NEXT_DELAY_MS = 1500;
+    const AUTO_NEXT_STAGE_DELAY_MS = 2000;
+    let autoToken = 0;
+    let autoTimer = null;
 
     // Gameplay Deck & Evaluation State
     const activeDeck = ref([]);
@@ -322,13 +330,64 @@ createApp({
     function autoTriggerStageAudio() {
       const card = currentCard.value;
       if (!card) return;
+      cancelAutoStep();
+      const token = autoToken;
       setTimeout(() => {
+        if (token !== autoToken) return;
         if (selectedStageId.value === 2 || selectedStageId.value === 4) {
-          speakText(card.jp, 'ja-JP', 0.95);
+          speakText(card.jp, 'ja-JP', 0.95, () => onAutoAudioDone(token));
         } else if (selectedStageId.value === 3) {
-          speakText(card.id_text, 'id-ID', 1.0);
+          speakText(card.id_text, 'id-ID', 1.0, () => onAutoAudioDone(token));
         }
       }, 180);
+    }
+
+    function cancelAutoStep() {
+      autoToken++;
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+
+    function runAutoStep(token, ms, fn) {
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => {
+        if (token === autoToken && autoMode.value) fn();
+      }, ms);
+    }
+
+    // Jeda menebak: 2 detik dasar + 0,25 detik per karakter jawaban (4–12 detik)
+    function guessPauseMs(answerText) {
+      const len = [...answerText].length;
+      return Math.min(12000, Math.max(4000, 2000 + 250 * len));
+    }
+
+    function isAutoStage() {
+      return selectedStageId.value === 2 || selectedStageId.value === 3;
+    }
+
+    function onAutoAudioDone(token) {
+      if (token !== autoToken || !autoMode.value || isRevealed.value || !isAutoStage()) return;
+      const card = currentCard.value;
+      const answer = selectedStageId.value === 2 ? card.id_text : card.jp;
+      runAutoStep(token, guessPauseMs(answer), () => {
+        doReveal(() => runAutoStep(token, AUTO_NEXT_DELAY_MS, nextCard));
+      });
+    }
+
+    function toggleAutoMode() {
+      playClick();
+      autoMode.value = !autoMode.value;
+      if (!autoMode.value) {
+        cancelAutoStep();
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        return;
+      }
+      if (!isAutoStage()) return;
+      if (isRevealed.value) {
+        runAutoStep(autoToken, AUTO_NEXT_DELAY_MS, nextCard);
+      } else {
+        autoTriggerStageAudio();
+      }
     }
 
     // Game Flow Controls
@@ -359,6 +418,11 @@ createApp({
     }
 
     function revealAnswer() {
+      cancelAutoStep();
+      doReveal(null);
+    }
+
+    function doReveal(onFinished) {
       if (isRevealed.value) return;
       isRevealed.value = true;
       playRevealSound();
@@ -367,11 +431,12 @@ createApp({
       // After reveal: play Japanese, pause briefly, then play the Indonesian meaning
       const card = currentCard.value;
       speakText(card.jp, 'ja-JP', 0.95, () => {
-        setTimeout(() => speakText(card.id_text, 'id-ID', 1.0), 100);
+        setTimeout(() => speakText(card.id_text, 'id-ID', 1.0, onFinished), 100);
       });
     }
 
     function rateCard(remembered) {
+      cancelAutoStep();
       sessionTotal.value++;
       const card = currentCard.value;
 
@@ -404,15 +469,20 @@ createApp({
       } else {
         screen.value = 'complete';
         playSuccessSound();
+        if (autoMode.value && selectedStageId.value === 2) {
+          runAutoStep(autoToken, AUTO_NEXT_STAGE_DELAY_MS, nextStage);
+        }
       }
     }
 
     function prevCard() {
       if (currentIndex.value > 0) {
         playClick();
+        cancelAutoStep();
         window.speechSynthesis && window.speechSynthesis.cancel();
         currentIndex.value--;
         isRevealed.value = false;
+        if (autoMode.value && isAutoStage()) autoTriggerStageAudio();
       }
     }
 
@@ -425,6 +495,7 @@ createApp({
 
     function goHome() {
       playClick();
+      cancelAutoStep();
       window.speechSynthesis && window.speechSynthesis.cancel();
       screen.value = 'home';
     }
@@ -557,6 +628,8 @@ createApp({
       selectStage,
       startGame,
       revealAnswer,
+      autoMode,
+      toggleAutoMode,
       rateCard,
       prevCard,
       nextStage,
